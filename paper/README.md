@@ -30,6 +30,8 @@ The teacher is Thinking Machines Lab’s **released** Inkling-2-Mini. Routed exp
 
 The checkpoint comparison asks what quality each released artifact provides at its on-disk size. The controlled comparison asks what the fitting algorithm contributes when the teacher, tensor coverage, activation precision, group size, calibration data and evaluation inputs match. Report dense INT4, floating four-bit, nonlinear/codebook and mixed GGUF results with their actual representations. GGUF runs in llama.cpp and ik_llama.cpp get their own runtime rows. [Experiment design and comparison methods](../experiments/README.md)
 
+MACaQ gives us a second way to study how revisiting a rounding decision changes quality. Each scalar flip moves to a neighbor of the *current* FP4 code and a weight can move again on a later iteration. Strict PTQR restricts the final integer code to the two neighbors of the *source* weight at the stored scale. On Inkling’s routed experts we will pair each method with its own rounding baseline, holding the representation and activation path fixed within each pair. Across formats we will compare held-out quality, total bytes and build cost. The study also includes the paper’s seven MXFP4 configurations and its weight-only IQ3_S and IQ3_XXS codebook refinements. [MACaQ Flip-Refinement](https://arxiv.org/html/2611.10649v2#Sx2.SSx5) · [Inkling comparison and published resource measurements](../experiments/macaq.md)
+
 ## Evidence available before a common evaluation
 
 Two Inkling measurements establish the kind of fidelity each publisher evaluated. One measures a historical INT8 vision fit and the other measures a four-bit language quantization. Each uses its own reference, metric and held-out data.

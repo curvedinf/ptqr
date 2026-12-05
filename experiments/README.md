@@ -32,6 +32,8 @@ Two files with Q4 in the name can store their routed experts in different format
 | [Community GSQ-RCO IQ4_XS](https://huggingface.co/voodooquant/Eval-abenzerps-Inkling-2-Mini-GSQ-RCO-GGUF) | 13.58 | 4.15 whole-file bpw. The expert mix includes NVFP4, three-bit IQ and IQ4_NL. |
 | [ISTA-DASLab GSQ-RCO IQ3_S](https://huggingface.co/voodooquant/Eval-ISTA-DASLab-Inkling-2-Mini-GSQ-RCO-GGUF) | 11.43 | Authors’ lower-budget reference at 3.50 bpw. |
 
+For IQ3_S and IQ3_XXS, the MACaQ appendix measures what each refinement adds to the starting GGUF. Its variants use scalar flips, block codeword updates, or block updates with shared-scale fitting. The protocol links a published Inkling IQ3_XXS baseline. [llama.cpp refinement comparison](macaq.md#weight-only-llamacpp-refinement)
+
 ## Controlled builds
 
 Use the same decoded native weights, group axis, source revision, training documents, held-out documents and component coverage. Start with routed experts only to match the three published one-shot targets. Repeat on experts and language projections to match the historical PTQR text coverage. Match the student activation grid wherever the alternative supports it. Record exclusions and take an engine-independent fidelity measurement before comparing engine outputs.
@@ -42,6 +44,7 @@ Use the same decoded native weights, group axis, source revision, training docum
 | NeUQI, NeUQI + LDLQ, HQQ, QQQ | Compare the Hy4 group-scale and offset search, error compensation, data-free optimization and one-shot W4A8. | [Hy4 NeUQI](https://github.com/curvedinf/int8-vllm/blob/0823856f80964ffc1758e1d3afaae54cd85b4347/vllm/models/hy_v4_flash/neuqi.py) · [NeUQI](https://github.com/efsotr/NeUQI) · [HQQ](https://github.com/dropbox/hqq) · [QQQ](https://github.com/HandH1998/QQQ) |
 | Coverage-matched GPTQ and AWQ | Do the differences survive matched tensor coverage, precision and calibration? | [GPTQ](https://github.com/IST-DASLab/gptq) · [AWQ](https://github.com/mit-han-lab/llm-awq) |
 | GPTAQ, Qronos, HIGGS, QuaRot | Test propagated activation error, transformed grids and rotated W4A4. | [GPTAQ](https://github.com/Intelligent-Computing-Lab-Panda/GPTAQ) · [AMD Qronos](https://github.com/amd/Quark/blob/release/0.13/quark/torch/algorithm/qronos/qronos.py) · [HIGGS](https://github.com/huggingface/transformers/blob/main/src/transformers/integrations/higgs.py) · [QuaRot](https://github.com/spcl/QuaRot) |
+| OCP MXFP4 W4A4 | Compare MACaQ and its rounding controls with MR-GPTQ, FlatQuant, QuaRot using RTN or GPTQ, and DuQuant++ using RTN or GPTQ. | [Procedures and source implementations](macaq.md#four-bit-weights-and-activations) |
 | SpQR, SqueezeLLM, GPTVQ, QuIP# | Compare sparse outliers, nonuniform levels and vector or lattice codebooks at matched total bytes. | [SpQR](https://github.com/Vahe1994/SpQR) · [SqueezeLLM](https://github.com/SqueezeAILab/SqueezeLLM) · [GPTVQ](https://github.com/qualcomm-ai-research/gptvq) · [QuIP#](https://github.com/Cornell-RelaxML/quip-sharp) |
 | AdaRound, AutoRound, FlexRound | Compare learned rounding directly. | [AdaRound](https://proceedings.mlr.press/v119/nagel20a.html) · [AutoRound](https://github.com/intel/auto-round) · [FlexRound](https://github.com/robotseye/FlexRound_LRQ) |
 | OmniQuant, SpinQuant, EfficientQAT, AQLM/PV-tuning | Compare trainable transformations, rotations, larger weight updates and fitted codebooks. | [OmniQuant](https://github.com/OpenGVLab/OmniQuant) · [SpinQuant](https://github.com/facebookresearch/SpinQuant) · [EfficientQAT](https://github.com/OpenGVLab/EfficientQAT) · [AQLM/PV](https://github.com/Vahe1994/AQLM) |
@@ -65,6 +68,8 @@ The following authors report build time for other model families. Device capacit
 | OmniQuant, Llama 2 family 7B–70B, 128 samples | One A100 for one to sixteen hours across model sizes. [Paper](https://arxiv.org/abs/2308.13137) | 40 GB device capacity, peak allocation unspecified |
 | EfficientQAT, Llama 2 70B, two bits | One A100 for 41 hours. [Paper](https://arxiv.org/abs/2407.11062) | 80 GB device capacity, peak allocation unspecified |
 | AQLM, default 7B configuration | About one day on one A100, or about 14.5 hours on two GPUs in the authors’ example. [Implementation notes](https://github.com/Vahe1994/AQLM#quantization-time) | Peak build allocation unspecified in the timing example |
+
+The MACaQ paper pairs build time with perplexity for several methods on the same GPU. It also reports device memory used during a streamed 122B expert build. Those records and the original FlatQuant calibration cost are available alongside the corresponding procedures. [Published cost and quality](macaq.md#published-cost-and-quality)
 
 ## Status of measurements
 
