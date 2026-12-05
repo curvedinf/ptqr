@@ -7,5 +7,13 @@ Copyright contributors to the vLLM project. Licensed under Apache-2.0.
 Source revision: 0823856f80964ffc1758e1d3afaae54cd85b4347
 https://github.com/curvedinf/int8-vllm
 
+The rounding optimizer in src/ptqr/actgra.py adapts the activation sketch,
+basis transport and row-wise Adam update from PocketRL for use with frozen
+source weights. PocketRL, Copyright 2026 DualverseAI, Apache License 2.0.
+https://github.com/dualverse-ai/pocketrl/blob/82ffdcc5b8bc4f02975c4c824c2bd1ea92448a09/pocketrl/actgra.py
+PocketRL includes software adapted from Understanding R1-Zero-Like Training
+(https://github.com/sail-sg/understand-r1-zero), Copyright 2025 Garena Online
+Private Limited, licensed under the Apache License, Version 2.0.
+
 The dev-skills collection is distributed under its own MIT license in
 agents/skills/LICENSE.

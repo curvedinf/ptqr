@@ -61,6 +61,12 @@ def main(argv=None):
     dense.add_argument("--steps", type=int, default=100)
     dense.add_argument("--scale-init", choices=("absmax", "activation-mse"), default="absmax")
     dense.add_argument("--dither", type=float, default=1.0, help="Initial decision-noise width")
+    dense.add_argument("--optimizer", choices=("adam", "actgra"), default=FitConfig.optimizer,
+                       help="Optimizer for trainable rounding scores")
+    dense.add_argument("--actgra-rank", type=int, default=FitConfig.actgra_rank,
+                       help="Maximum dimension of the activation basis")
+    dense.add_argument("--actgra-refresh", type=int, default=FitConfig.actgra_refresh,
+                       help="Updates between activation-basis fits")
     dense.add_argument("--capture-rows", type=int, default=512, help="Per projection per split")
     dense.add_argument("--max-length", type=int, default=1024, help="Tokens per document")
     dense.add_argument("--seed", type=int, default=42)
@@ -88,7 +94,8 @@ def main(argv=None):
         else:
             directory, source = dense_snapshot(args.model, args.revision)
             config = FitConfig(group_size=args.group_size, mode=args.mode, steps=args.steps, seed=args.seed,
-                               scale_init=args.scale_init, dither=args.dither)
+                               scale_init=args.scale_init, dither=args.dither, optimizer=args.optimizer,
+                               actgra_rank=args.actgra_rank, actgra_refresh=args.actgra_refresh)
             source.update(config_sha256=_sha256(directory / "config.json"),
                           calibration_sha256=_sha256(args.data), capture_rows=args.capture_rows,
                           max_length=args.max_length)

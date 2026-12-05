@@ -10,7 +10,10 @@
     "group_size": 128,
     "mode": "strict",
     "activation": "int8-group",
-    "scale_init": "activation-mse"
+    "scale_init": "activation-mse",
+    "optimizer": "actgra",
+    "actgra_rank": 16,
+    "actgra_refresh": 8
   },
   "projections": [
     {

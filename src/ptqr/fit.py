@@ -8,6 +8,8 @@ import torch
 from torch import Tensor
 from torch.nn import functional as F
 
+from .actgra import ActGRARounding
+
 
 @dataclass(frozen=True)
 class FitConfig:
@@ -23,6 +25,9 @@ class FitConfig:
     rounding_lr: float = 0.08
     scale_init: str = "absmax"
     dither: float = 1.0
+    optimizer: str = "adam"
+    actgra_rank: int = 128
+    actgra_refresh: int = 8
 
     def __post_init__(self):
         if self.bits not in (4, 8):
@@ -33,6 +38,12 @@ class FitConfig:
             raise ValueError("activation must be float or int8-group")
         if self.scale_init not in ("absmax", "activation-mse"):
             raise ValueError("scale_init must be absmax or activation-mse")
+        if self.optimizer not in ("adam", "actgra"):
+            raise ValueError("optimizer must be adam or actgra")
+        if self.optimizer == "actgra" and self.mode not in ("strict", "rounding"):
+            raise ValueError("ActGRA needs trainable rounding decisions (mode strict or rounding)")
+        if any(type(x) is not int or x < 1 for x in (self.actgra_rank, self.actgra_refresh)):
+            raise ValueError("actgra_rank and actgra_refresh must be positive integers")
         if not math.isfinite(self.dither) or self.dither < 0:
             raise ValueError("dither must be finite and nonnegative")
         if min(self.steps, self.group_size, self.batch_rows, self.tile_rows) < 1:
@@ -106,13 +117,18 @@ def _fit_tile(weight, training, validation, config, generator):
              if config.scale_init == "activation-mse" else initial)
     relative_log_scale = torch.zeros_like(start)
     logits = None
+    projected = None
     params = []
     if config.mode in ("strict", "scales"):
         params.append({"params": [relative_log_scale.requires_grad_()], "lr": config.scale_lr})
     if config.mode in ("strict", "rounding"):
         position = (grouped / start[..., None]).clamp(lower, upper)
-        logits = torch.logit((position - position.floor()).clamp(0.01, 0.99)).requires_grad_()
-        params.append({"params": [logits], "lr": config.rounding_lr})
+        logits = torch.logit((position - position.floor()).clamp(0.01, 0.99))
+        del position
+        if config.optimizer == "actgra":
+            projected = ActGRARounding(logits, min(config.actgra_rank, len(training)), config.seed)
+        else:
+            params.append({"params": [logits.requires_grad_()], "lr": config.rounding_lr})
 
     def project(dither=0.0):
         # Clamp in log space before exp so an overflow never reaches the FP16 cast.
@@ -121,7 +137,7 @@ def _fit_tile(weight, training, validation, config, generator):
             codes = (grouped / step[..., None]).detach().round().clamp(lower, upper)
         else:
             lo, hi = _endpoints(grouped, step, config.bounds)
-            soft = logits.sigmoid()
+            soft = (projected.scores() if projected is not None else logits).sigmoid()
             decision = soft
             if dither:
                 u = torch.rand(soft.shape, device=soft.device, generator=generator)
@@ -132,9 +148,12 @@ def _fit_tile(weight, training, validation, config, generator):
             codes = lo + (hi - lo) * choice
         return codes, step, (codes * step[..., None]).reshape_as(weight)
 
-    if params:
-        optimizer = torch.optim.Adam(params)
+    if params or projected is not None:
+        optimizer = torch.optim.Adam(params) if params else None
         for iteration in range(config.steps):
+            if projected is not None and iteration % config.actgra_refresh == 0:
+                projected.refit(_student_inputs(rows, config)
+                                for rows in training.split(config.batch_rows))
             indices = torch.randint(len(training), (min(len(training), config.batch_rows),),
                                     generator=generator, device=weight.device)
             batch = training[indices]
@@ -144,9 +163,13 @@ def _fit_tile(weight, training, validation, config, generator):
             loss = F.mse_loss(prediction, teacher) / teacher.square().mean().clamp_min(1e-12)
             if not torch.isfinite(loss):
                 raise ValueError("Nonfinite reconstruction loss")
-            optimizer.zero_grad(set_to_none=True)
+            if optimizer is not None:
+                optimizer.zero_grad(set_to_none=True)
             loss.backward()
-            optimizer.step()
+            if optimizer is not None:
+                optimizer.step()
+            if projected is not None:
+                projected.step(iteration + 1, config.rounding_lr)
 
     with torch.no_grad():
         codes, step, deployed = project()

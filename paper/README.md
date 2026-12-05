@@ -22,6 +22,8 @@ For input rows $X$ sampled from the original model, the objective compares the o
 
 AdaRound established the use of reconstruction data to choose up or down rounding. PTQR combines a moving group grid, a final-scale constraint and an optional quantized activation model. A direct AdaRound baseline and ablations for scales, rounding, scale initialization and dither are necessary to attribute any difference. The historical Inkling trainer instead learned floating per-weight offsets. Its released checkpoint supplies an empirical comparison with the earlier method. [AdaRound paper](https://proceedings.mlr.press/v119/nagel20a.html) · [Historical fitter](https://github.com/curvedinf/int8-vllm/blob/0823856f80964ffc1758e1d3afaae54cd85b4347/scripts/ptqr_inkling2.py)
 
+We also propose a matched comparison of ordinary Adam and an adaptation of PocketRL’s ActGRA. PTQR fits a low-rank basis to the student’s training inputs and projects the gradient of each rounding score into that basis. Group scales still use ordinary Adam. Both fits use the same source, captures, seed, tile size and number of steps. The comparison will report peak host and accelerator memory, wall time and held-out reconstruction error. We have no measurements for either arm of this experiment. [PocketRL algorithm](https://github.com/dualverse-ai/pocketrl/blob/82ffdcc5b8bc4f02975c4c824c2bd1ea92448a09/pocketrl/actgra.py) · [Inkling fit settings](../experiments/inkling-expert.example.json)
+
 ## Reference and comparisons
 
 The teacher is Thinking Machines Lab’s **released** Inkling-2-Mini. Routed experts in physical layers 0–19 use NVFP4 and those in layers 20–23 use MXFP8. Decoding those tensors yields a reference for preserving the public release. The middle twelve layers are visited three times. Calibration must sample repeated visits, keep tokens aligned with their expert routes, and keep held-out documents disjoint. The pretrained BF16 values preceding the public expert quantization are unavailable in this reference. [Pinned release](https://huggingface.co/thinkingmachines/Inkling-2-Mini/tree/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9) · [Historical calibration implementation](https://github.com/curvedinf/int8-vllm/blob/0823856f80964ffc1758e1d3afaae54cd85b4347/scripts/calibrate_inkling2.py)
@@ -30,11 +32,11 @@ The checkpoint comparison asks what quality each released artifact provides at i
 
 ## Evidence available before a common evaluation
 
-Two existing measurements illustrate the distinction between a change in fitting method and the quality of a published checkpoint. Each row has its own reference and evaluation data.
+Two Inkling measurements establish the kind of fidelity each publisher evaluated. One measures a historical INT8 vision fit and the other measures a four-bit language quantization. Each uses its own reference, metric and held-out data.
 
 | Source and conditions | Reported observation | What it can establish |
 | --- | --- | --- |
-| Historical Qwen3.8-27B INT8, frozen-scale weight-updating variant, 52 greedy probes | Median logit KL was 0.0110 for deployed one-shot GPTQ and 0.00694 after the fit. Greedy agreement rose from 38/52 to 42/52. | Matched historical fidelity evidence on that model and probe. [Experiment record](https://github.com/curvedinf/int8-vllm/blob/0823856f80964ffc1758e1d3afaae54cd85b4347/docs/recipes/surface_experiments_ledger.jsonl#L60) |
+| Historical Inkling-2-Mini INT8 vision fit, 48 training images and 12 held-out images | Relative mean squared error against the BF16 vision projection outputs was 0.0000951 with nearest rounding and 0.0000920 after fitting. | Within-encoder reconstruction evidence for the historical trainer. [Experiment record](https://github.com/curvedinf/int8-vllm/blob/0823856f80964ffc1758e1d3afaae54cd85b4347/docs/recipes/surface_experiments_ledger.jsonl#L916) |
 | Ar4ikov Inkling experts-only AWQ, WikiText-2, 32,736 tokens and 1,024-token windows | Publisher reports perplexity 7.441 for the reference and 7.496 for AWQ. | A reported within-publisher comparison for one text metric. [Pinned card](https://huggingface.co/Ar4ikov/Inkling-2-Mini-AWQ-W4A16-ASYM-INT4/blob/cefb5471184f37ce459877174e234b651f1d4773/README.md) |
 
 The retention hypothesis is that a frozen source with limited rounding freedom can reduce regressions relative to wider weight updates at matched precision and budget. Evaluate that hypothesis on held-out capability tasks and inspect individual regressions. A projection-error average or a short greedy probe cannot establish resistance to catastrophic forgetting.

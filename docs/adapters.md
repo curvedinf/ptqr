@@ -1,6 +1,6 @@
 # Model and export adapters
 
-Use a matrix adapter when a checkpoint stores fused experts, revisits a layer, or keeps weights in a model-specific format. The fitting code needs the decoded weights and the inputs that reached each projection. An export adapter handles how an engine stores those results. For the ordinary dense-decoder path, start with the [first-fit guide](first-fit.md).
+Use a matrix adapter when a checkpoint stores fused experts, revisits a layer, or keeps weights in a model-specific format. The fitting code needs the decoded weights and the inputs that reached each projection. An export adapter handles how an engine stores those results. The first-fit guide walks through a routed projection using Inkling-2-Mini. [Inkling example](first-fit.md)
 
 ## Supplying a projection
 
@@ -31,10 +31,14 @@ The four modes let you measure the effect of learning the scale, the rounding de
 | `scale_init` | `absmax` covers the signed range. `activation-mse` uses the training inputs' second moments to search candidate scales before fitting. |
 | `bits` | 4 uses codes −8 through 7. 8 uses −127 through 127. Both store FP16 scales. |
 | `activation` | `float` retains floating inputs in the objective. `int8-group` simulates per-token, per-group symmetric INT8 inputs for the student. |
+| `optimizer` | `adam` (default) keeps a separate first and second moment for each trainable rounding score. `actgra` fits a basis to training inputs and updates rounding scores along those directions. It applies in `strict` and `rounding` modes. Both use ordinary Adam for trainable scales. |
+| `actgra_rank`, `actgra_refresh` | Maximum basis rank and number of updates between basis fits. Defaults are 128 and 8. The fitter caps the rank at the tile’s output rows, input width and available training rows. The Inkling example requests rank 16 for tiles of 64 output rows. |
 | `dither` | Initial width of uniform noise around a rounding decision. The schedule turns off the noise for the final phase. Zero disables rounding noise throughout. The seed still controls minibatch sampling. |
 | `group_size`, `tile_rows`, `batch_rows`, `steps`, `seed` | Control group width, working memory, optimization and repeatability. Input width must be a multiple of group size. |
 
 The reconstruction target is the source projection applied to the supplied teacher inputs. The fitter records held-out mean square error for the candidate and full-range nearest rounding, plus mean squared teacher output. Dataset-level logit KL, task scores and retention require separate evaluation. [Fit implementation](../src/ptqr/fit.py)
+
+For a tile with `h` output rows, `w` input channels and rank `r`, ActGRA keeps a BF16 first moment with `h × r` entries and one FP32 variance per output row. Its FP32 activation basis has `w × r` entries. The rounding scores still span the whole tile, and fitting the basis takes temporary memory and compute. Peak memory for an Inkling fit remains unmeasured. [PTQR implementation](../src/ptqr/actgra.py) · [Original PocketRL method](https://github.com/dualverse-ai/pocketrl/blob/82ffdcc5b8bc4f02975c4c824c2bd1ea92448a09/README.md#how-it-works)
 
 Each command writes `resources.json` with end-to-end wall seconds, including model resolution for a Hub input. On Linux and macOS the host figure is the process-lifetime RSS high-water mark. For an explicitly selected CUDA or ROCm device, the two accelerator figures are PyTorch allocator peaks for allocated and reserved bytes. Whole-device and multi-process peaks need separate instrumentation.
 

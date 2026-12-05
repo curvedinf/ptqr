@@ -1,46 +1,49 @@
-# Fit an INT4 checkpoint
+# Fit one Inkling-2-Mini expert
 
-Use the public SmolLM2-135M decoder to see how PTQR compares learned rounding with nearest rounding. The source checkpoint has one 269 MB weight shard. This example fits the attention and MLP projections on CPU and writes a native matrix bundle. Its four short calibration documents illustrate the workflow. The Inkling study uses its own teacher and evaluation protocol. [Pinned SmolLM2 files](https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2) · [Example calibration documents](examples/calibration.jsonl)
+The example fits the interleaved gate and up projection of expert 0 in physical layer 0 of Inkling-2-Mini. Inkling routes each token to a subset of its experts, so the fitter needs the inputs that actually reached this one. It writes a native INT4 projection bundle. If you want to evaluate a complete checkpoint, the registry already contains the published targets. [Example recipe](../experiments/inkling-expert.example.json) · [Complete checkpoints](../experiments/README.md)
 
-## Install PTQR
+## Prepare the source and captures
 
-From a shell with Git and Python 3.10 or newer, clone the project and install its model-loading dependencies into a virtual environment.
-
-```sh
-git clone https://github.com/curvedinf/ptqr.git
-cd ptqr
-python -m venv .venv
-. .venv/bin/activate
-python -m pip install -e '.[models]'
-```
-
-## Fit the projections
-
-The model’s hidden width is 576, which divides into groups of 64. The command pins the source revision, samples up to 16 activation rows per projection per split, and takes two optimizer steps per output-row tile. The output directory must be new. [Model configuration](https://huggingface.co/HuggingFaceTB/SmolLM2-135M/blob/93efa2f097d58c2a74874c7e644dbc9b0cee75a2/config.json)
+Use Python 3.10 or newer and a Transformers build with the Inkling expert converter. From the PTQR checkout, install the package in your training environment. The following Transformers revision contains the converter used by the reader. [Inkling dequantization implementation](https://github.com/huggingface/transformers/blob/2f1bc5e321b9a736200a590d6e7743ccdeb60772/src/transformers/core_model_loading.py#L772)
 
 ```sh
-ptqr quantize HuggingFaceTB/SmolLM2-135M \
-  --revision 93efa2f097d58c2a74874c7e644dbc9b0cee75a2 \
-  --data docs/examples/calibration.jsonl --group-size 64 \
-  --capture-rows 16 --steps 2 --out smollm2-ptqr
+python -m pip install -e '.[models]' 'transformers @ git+https://github.com/huggingface/transformers@2f1bc5e321b9a736200a590d6e7743ccdeb60772'
+mkdir -p ../inkling-fit/inputs
+cp experiments/inkling-expert.example.json ../inkling-fit/recipe.json
+hf download thinkingmachines/Inkling-2-Mini model-00001-of-00001.safetensors \
+  --revision fcd43a4241eb71e9f56f5f4d4bb125438cc613d9 --local-dir ../inkling-fit/inputs
 ```
 
-## Read the comparison
+Bring two sets of teacher activations from that same model revision, captured on disjoint documents. The training and validation files are local inputs. Both need floating rows named `layer0.moe_inputs` and an aligned integer top-k route table named `layer0.routes`. The recipe selects rows with a route to expert 0. At least one such row must be present in each split. [Pinned source release](https://huggingface.co/thinkingmachines/Inkling-2-Mini/tree/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9)
 
-Open `smollm2-ptqr/ptqr.json`. Each projection has an error for the two methods on the same held-out inputs. This command reads the first layer’s attention query projection.
+If you used the original Inkling capture script, its `train/` and `eval/` directories already hold the two tensors together. Set `INKLING_CAPTURES` to the root of your own capture directory and convert those files into the recipe’s format. [Original capture script](https://github.com/curvedinf/int8-vllm/blob/0823856f80964ffc1758e1d3afaae54cd85b4347/scripts/calibrate_inkling2.py#L128)
 
 ```sh
 python - <<'PY'
-import json
+import os
 from pathlib import Path
+import torch
+from safetensors.torch import save_file
 
-report = json.loads(Path("smollm2-ptqr/ptqr.json").read_text())
-query = report["projections"]["model.layers.0.self_attn.q_proj"]
-for field in ("validation_rows", "rtn_mse", "fit_mse"):
-    print(field, query[field])
+captures = Path(os.environ["INKLING_CAPTURES"])
+inputs = Path("../inkling-fit/inputs")
+for split, name in (("train", "train"), ("eval", "validation")):
+    path = captures / split / "model.language_model.layers.0.mlp.experts.pt"
+    rows, routes = torch.load(path, map_location="cpu", weights_only=True)
+    save_file({"layer0.moe_inputs": rows.contiguous(),
+               "layer0.routes": routes.long().contiguous()},
+              inputs / f"{name}.safetensors")
 PY
 ```
 
-`rtn_mse` is the mean squared output error for nearest rounding. `fit_mse` is the error for the learned fit. A smaller value means closer agreement with the original projection on those rows. The result for a single projection leaves whole-model quality open. `resources.json` records wall time and available memory measurements.
+## Fit and read the result
 
-For your own fit, put representative documents in JSONL with a `text` field and a `split` of `train` or `validation`. Keep documents disjoint across splits. The dense adapter accepts floating Llama, Mistral and Qwen2 checkpoints. [Adapter reference](adapters.md)
+The recipe uses four-bit weights, groups of 128 input channels and simulated groupwise INT8 inputs for the student. It requests an ActGRA basis of rank 16 for tiles of 64 output rows and refreshes the basis every eight updates. This is an initial setting for the comparison. The output directory must be new. CPU is the default device.
+
+```sh
+ptqr fit ../inkling-fit/recipe.json --out ../inkling-fit/expert0
+```
+
+In `expert0/ptqr.json`, look up `projections["model.llm.layers.0.mlp.experts.w13.expert0"]`. Compare `rtn_mse` and `fit_mse` on its `validation_rows`. A lower value means the projection outputs were closer to the original expert on those held-out rows.
+
+To compare the training memory, copy the recipe alongside the original and change only `"optimizer": "actgra"` to `"optimizer": "adam"`. Run it in a fresh process on the same device with a new output directory. Compare held-out error in `ptqr.json` alongside wall time, peak process RSS and, on CUDA or ROCm, peak allocated and reserved bytes in each run’s `resources.json`. [Fit settings](adapters.md#fit-settings) · [Study protocol](../paper/README.md)
