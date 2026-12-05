@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "source": {
+    "model": "thinkingmachines/Inkling-2-Mini",
+    "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+    "component": "layer 0, routed expert 0, interleaved gate and up"
+  },
+  "fit": {
+    "bits": 4,
+    "group_size": 128,
+    "mode": "strict",
+    "activation": "int8-group",
+    "scale_init": "activation-mse"
+  },
+  "projections": [
+    {
+      "name": "model.llm.layers.0.mlp.experts.w13.expert0",
+      "weight": {
+        "file": "inputs/model-00001-of-00001.safetensors",
+        "key": "model.llm.layers.0.mlp.experts.w13_weight",
+        "layout": "inkling-native-expert",
+        "expert_index": 0
+      },
+      "train": {"file": "inputs/train.safetensors", "key": "layer0.moe_inputs", "routes_key": "layer0.routes", "routed_expert": 0},
+      "validation": {"file": "inputs/validation.safetensors", "key": "layer0.moe_inputs", "routes_key": "layer0.routes", "routed_expert": 0}
+    }
+  ]
+}

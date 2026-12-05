@@ -1,0 +1,677 @@
+{
+  "schema": 1,
+  "parent": "thinkingmachines/Inkling-2-Mini",
+  "parent_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "collection": "https://huggingface.co/collections/voodooquant/ptqr-evaluations-inkling-2-mini-6b148b5a1921e6cad75e3aa0",
+  "units": "File sizes are bytes. Null build-resource fields are undisclosed for that specific release in the sources reviewed. Selected targets can contain mutually exclusive GGUF variants.",
+  "checkpoints": [
+    {
+      "source": "thinkingmachines/Inkling-2-Mini",
+      "source_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "track": "reference",
+      "method": "Native release with NVFP4 and MXFP8 routed experts",
+      "mirror": "voodooquant/Eval-thinkingmachines-Inkling-2-Mini",
+      "mirror_revision": "aee0b344f8b2daa5bd00908eb757f1ba0d29e175",
+      "selected_targets": [
+        {
+          "path": "model-00001-of-00001.safetensors",
+          "bytes": 19526019168,
+          "sha256": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1"
+        }
+      ],
+      "source_files_verified": 14,
+      "publisher_card": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/README.md",
+      "separate_components": [
+        {
+          "path": "mtp.safetensors",
+          "bytes": 635801416,
+          "sha256": "7c3b651317f01f73bcf4e1dceba66ef8b7e1a1eac6bc171e882e690a4b10a1d2"
+        }
+      ],
+      "build_resources": {
+        "calibration_tokens": null,
+        "accelerator_model": null,
+        "accelerator_count": null,
+        "wall_hours": null,
+        "accelerator_hours": null,
+        "peak_vram_bytes_per_accelerator": null,
+        "peak_host_ram_bytes": null
+      }
+    },
+    {
+      "source": "voodooquant/Inkling-2-Mini-INT4-PTQR",
+      "source_revision": "3f17a357341a5fa74c4abe2acae4b490d1ba52f3",
+      "track": "trained",
+      "method": "Historical PTQR, W4A8 text and INT8 vision",
+      "mirror": "voodooquant/Eval-voodooquant-Inkling-2-Mini-INT4-PTQR",
+      "mirror_revision": "1809a4c7c3385b7a2fcddecd3c4a5205e07279df",
+      "selected_targets": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 3409659392,
+          "sha256": "95f506f5474f6ea7e04d880ba7adca3c1542f5ed610ffe46518af5f3f5ed9983"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 3690885632,
+          "sha256": "16326ec87b93753f2f3ac58dd9c8135d29ec342661b193f11e12c861eda91bb6"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 3919527680,
+          "sha256": "e82803b86534ef114e80e34492d89042bae2978977e3919706a480f311ea28a0"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "bytes": 3923638016,
+          "sha256": "2a6c7eb77994fc4de8abd5c05479ce1ec7e4d4cda29f4cfe04f55956ff8c48ab"
+        }
+      ],
+      "source_files_verified": 15,
+      "publisher_card": "https://huggingface.co/voodooquant/Inkling-2-Mini-INT4-PTQR/blob/3f17a357341a5fa74c4abe2acae4b490d1ba52f3/README.md",
+      "separate_components": [],
+      "build_resources": {
+        "calibration_tokens": null,
+        "accelerator_model": null,
+        "accelerator_count": null,
+        "wall_hours": null,
+        "accelerator_hours": null,
+        "peak_vram_bytes_per_accelerator": null,
+        "peak_host_ram_bytes": null
+      }
+    },
+    {
+      "source": "Tech2wild/Inkling-2-Mini-W4A16",
+      "source_revision": "88dbe19ae2f9db291c78ba29db9476f7274de7ac",
+      "track": "one-shot",
+      "method": "RTN with MSE scale search, symmetric W4A16 routed experts",
+      "mirror": "voodooquant/Eval-Tech2wild-Inkling-2-Mini-W4A16",
+      "mirror_revision": "ccbb039a88774a559f08559bc39dfd04a952340c",
+      "selected_targets": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 5256955920,
+          "sha256": "28f4da2604189e50bb691c551f18c64fffa4b5b814968124e4566cd8d268d391"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 5255336992,
+          "sha256": "ee72baa674e68ecae7f4b18b77e61f1985d48961d497bd093bc31eb58cfcd565"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 5255337016,
+          "sha256": "f257fa02a691c02c079144d22e4bf6c20a94a1de7d0a6f5078e5f7a723d3cce2"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "bytes": 700711704,
+          "sha256": "b15bef190e5eda7e2f8ed71eda81886ef9d2b09bfdd335e07680ab9855db1f22"
+        }
+      ],
+      "source_files_verified": 18,
+      "publisher_card": "https://huggingface.co/Tech2wild/Inkling-2-Mini-W4A16/blob/88dbe19ae2f9db291c78ba29db9476f7274de7ac/README.md",
+      "separate_components": [
+        {
+          "path": "mtp.safetensors",
+          "bytes": 635801416,
+          "sha256": "7c3b651317f01f73bcf4e1dceba66ef8b7e1a1eac6bc171e882e690a4b10a1d2"
+        }
+      ],
+      "build_resources": {
+        "calibration_tokens": 0,
+        "accelerator_model": null,
+        "accelerator_count": null,
+        "wall_hours": null,
+        "accelerator_hours": null,
+        "peak_vram_bytes_per_accelerator": null,
+        "peak_host_ram_bytes": null,
+        "calibration_evidence": "The scale search uses the weights and requires no calibration corpus."
+      }
+    },
+    {
+      "source": "Pentium95/Inkling-2-Mini-W4A16-g128-gptq",
+      "source_revision": "080d6da31ad3368370e6e87daca9523910fea9a6",
+      "track": "one-shot",
+      "method": "GPTQ, asymmetric W4A16 routed experts in AWQ packing",
+      "mirror": "voodooquant/Eval-Pentium95-Inkling-2-Mini-W4A16-g128-gptq",
+      "mirror_revision": "24278abdf0505b77138d8d79f949f8d073351b3e",
+      "selected_targets": [
+        {
+          "path": "model-00000-of-00025.safetensors",
+          "bytes": 3855532776,
+          "sha256": "a710e7eacba0d661e7b0ae7b7397b5e7e4319d23241bc1d0d580205fcf9fd7b6"
+        },
+        {
+          "path": "model-00001-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "3a696365ce80ae7988b5c66559bad83597a41a2ba0a23e3bd3a77c48daec5f1c"
+        },
+        {
+          "path": "model-00002-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "b58a9acf9e54f52178774896219d8062eb26c7ce126f763f78815247fbf32b78"
+        },
+        {
+          "path": "model-00003-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "56c813f38101b771a6e68442428425a88912b5a6b4b85ea433837dc4a17e7ee9"
+        },
+        {
+          "path": "model-00004-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "e6ec0de105d51850ddaf640b9b0650e96ca9c1d5560a0dd64126afd03c550b4c"
+        },
+        {
+          "path": "model-00005-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "8fa6018ec1c06c031497a23e1e569f89e340ab0697b4f960e5db7b67e68cd433"
+        },
+        {
+          "path": "model-00006-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "1d5a04d59a4eb365a41f88cf22833403e14b9893a7a83c6c7024f364d8cfec86"
+        },
+        {
+          "path": "model-00007-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "e9152c5dc2d8832b5fd7e4194f772082e3a3bb4ad4be41d6350ead00f2cc05d8"
+        },
+        {
+          "path": "model-00008-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "c1a2259e0d2952a55f0dea05134b85305fcbd98edaf7af132f9c42e1da9a1ba1"
+        },
+        {
+          "path": "model-00009-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "19aed23e7f7df58b029d77f0e6a8bdbf3525435c3f2849d9f31a2d9c23e31adb"
+        },
+        {
+          "path": "model-00010-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "b8870d53ca2794ede451f240e670ea018d37033dd024e0c81c25a9f62a577a69"
+        },
+        {
+          "path": "model-00011-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "c1466d4e6c83961d60a8fd0c06acdb86a53dc0760b2a440c737116f5af162283"
+        },
+        {
+          "path": "model-00012-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "8fb25273253b057d167fa405085d8e67e6f4e23b5d5a4bf83ec1ec1e6f37e9f0"
+        },
+        {
+          "path": "model-00013-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "c8c4c653d99b50c5f055fb6b192e6d246ffd4d94d61bb352c573d98d34cc5485"
+        },
+        {
+          "path": "model-00014-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "339ecee020a80917ab78083b8ebc52de850c4ec66573dc4dbfc0263814ed42d0"
+        },
+        {
+          "path": "model-00015-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "e2725873f435ae752e2509fab5fecf3cd9137fd9b932be05b195563365aaf33e"
+        },
+        {
+          "path": "model-00016-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "4fda36e422ca5d3f7105645c77f6c529472f28036777431a0bb5a7350a00f5f3"
+        },
+        {
+          "path": "model-00017-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "b32961ac3cbdfe6a1736005c6de1894e474b7cee531a930147fc9bd1a344fc65"
+        },
+        {
+          "path": "model-00018-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "68311a2d261127921237696431d2def1adcf32076baa713224a333ee285eb339"
+        },
+        {
+          "path": "model-00019-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "d0d40f8c93c28775e16ae484bbdaca3fc11d2b982139dd66b2f809287eb1432b"
+        },
+        {
+          "path": "model-00020-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "175bac21245820a949549aeecda48eb6f9e5bc6e95a45ed77530270b2d1125d5"
+        },
+        {
+          "path": "model-00021-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "167048448ccc6b09489025ec3dce6b937bcdca4ddc1bc40360fed3c97d6aa027"
+        },
+        {
+          "path": "model-00022-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "e859912ad5167fb478341faabab3ea0d878336066f505d319bf482e7f28ed0ba"
+        },
+        {
+          "path": "model-00023-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "d359c20bd6d4777834c617caf6b9b5011163d9e4dfbb9eac72c7fc18df9c2a74"
+        },
+        {
+          "path": "model-00024-of-00025.safetensors",
+          "bytes": 529515248,
+          "sha256": "ce45c8a9d02ca4d00550322df063083868d13403d95a86daabe13f993064c3ee"
+        }
+      ],
+      "source_files_verified": 37,
+      "publisher_card": "https://huggingface.co/Pentium95/Inkling-2-Mini-W4A16-g128-gptq/blob/080d6da31ad3368370e6e87daca9523910fea9a6/README.md",
+      "separate_components": [
+        {
+          "path": "mtp.safetensors",
+          "bytes": 635801416,
+          "sha256": "7c3b651317f01f73bcf4e1dceba66ef8b7e1a1eac6bc171e882e690a4b10a1d2"
+        }
+      ],
+      "build_resources": {
+        "calibration_tokens": 166000,
+        "accelerator_model": null,
+        "accelerator_count": null,
+        "wall_hours": null,
+        "accelerator_hours": null,
+        "peak_vram_bytes_per_accelerator": null,
+        "peak_host_ram_bytes": null,
+        "calibration_evidence": "Publisher reports 166k calibration tokens (rounded)."
+      }
+    },
+    {
+      "source": "Ar4ikov/Inkling-2-Mini-AWQ-W4A16-ASYM-INT4",
+      "source_revision": "cefb5471184f37ce459877174e234b651f1d4773",
+      "track": "one-shot",
+      "method": "AWQ, asymmetric W4A16 routed experts",
+      "mirror": "voodooquant/Eval-Ar4ikov-Inkling-2-Mini-AWQ-W4A16-ASYM-INT4",
+      "mirror_revision": "c6267d635c93cea3e44ad013499e9e7751ab2b5b",
+      "selected_targets": [
+        {
+          "path": "model.safetensors",
+          "bytes": 16612515040,
+          "sha256": "2fc00b4bbdfb4c03214ab530ca74f57ca242762be810422d30f40a1537d596d0"
+        }
+      ],
+      "source_files_verified": 21,
+      "publisher_card": "https://huggingface.co/Ar4ikov/Inkling-2-Mini-AWQ-W4A16-ASYM-INT4/blob/cefb5471184f37ce459877174e234b651f1d4773/README.md",
+      "separate_components": [
+        {
+          "path": "mtp.safetensors",
+          "bytes": 635801416,
+          "sha256": "7c3b651317f01f73bcf4e1dceba66ef8b7e1a1eac6bc171e882e690a4b10a1d2"
+        }
+      ],
+      "build_resources": {
+        "calibration_tokens": null,
+        "accelerator_model": null,
+        "accelerator_count": null,
+        "wall_hours": null,
+        "accelerator_hours": null,
+        "peak_vram_bytes_per_accelerator": null,
+        "peak_host_ram_bytes": null,
+        "calibration_samples": 64,
+        "max_tokens_per_sample": 1024,
+        "calibration_evidence": "48 UltraChat and 16 Magicoder examples. Actual token total undisclosed."
+      }
+    },
+    {
+      "source": "mlx-community/Inkling-2-Mini-4bit",
+      "source_revision": "9c0e2960609ba7cb40daf92c6f7bf8ed56e1dd62",
+      "track": "mlx",
+      "method": "MLX affine INT4, group size 64",
+      "mirror": "voodooquant/Eval-mlx-community-Inkling-2-Mini-4bit",
+      "mirror_revision": "3d32faac28cd7633ae4deb0ea4eebd63d4b3e52d",
+      "selected_targets": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 5333674617,
+          "sha256": "2e51f82d978af1ee86e899f6a20ab1e13ea16256d2f7c435cc200680d688d8ec"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 5031793948,
+          "sha256": "34055bc7f80403eae61911ea47ede7fb3ccf5bce098472f940606bf9945a73a3"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 4978917244,
+          "sha256": "99fff9b3a485daee7dbf309caf77b2805cab6d7e529efee2b9f090ec439c8eb7"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "bytes": 1963940474,
+          "sha256": "760cbed0fa51b69be20427da7cb1953043b664da717cc4413836468c8dbe3685"
+        }
+      ],
+      "source_files_verified": 11,
+      "publisher_card": "https://huggingface.co/mlx-community/Inkling-2-Mini-4bit/blob/9c0e2960609ba7cb40daf92c6f7bf8ed56e1dd62/README.md",
+      "separate_components": [],
+      "build_resources": {
+        "calibration_tokens": null,
+        "accelerator_model": null,
+        "accelerator_count": null,
+        "wall_hours": null,
+        "accelerator_hours": null,
+        "peak_vram_bytes_per_accelerator": null,
+        "peak_host_ram_bytes": null
+      }
+    },
+    {
+      "source": "unsloth/Inkling-2-Mini-unsloth-bnb-4bit",
+      "source_revision": "22035f8bf3fd71a588d78591f8b3ec45c0994524",
+      "track": "transformers",
+      "method": "Unsloth bitsandbytes NF4",
+      "mirror": "voodooquant/Eval-unsloth-Inkling-2-Mini-unsloth-bnb-4bit",
+      "mirror_revision": "43c54389435a2b26daf894f5977f763022f3cfa7",
+      "selected_targets": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 4945807927,
+          "sha256": "ba8704bba1086d9da835d1e6ddf5ccce1bd758fd7a0b88cd104b7fbbb548c49c"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 4883474608,
+          "sha256": "67880236511b26a355935a83dfb1b29327dcd349ff4fec90037baf17321920aa"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 4167751714,
+          "sha256": "2a4ca677d64d782d0659fea8fe12350a35162e44401d7b6ca394e0cbbd1816af"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "bytes": 1563074760,
+          "sha256": "02006901cb82631c5fab255eb792f21123a73e5c25860d073bc631153b22eaae"
+        }
+      ],
+      "source_files_verified": 14,
+      "publisher_card": "https://huggingface.co/unsloth/Inkling-2-Mini-unsloth-bnb-4bit/blob/22035f8bf3fd71a588d78591f8b3ec45c0994524/README.md",
+      "separate_components": [],
+      "build_resources": {
+        "calibration_tokens": null,
+        "accelerator_model": null,
+        "accelerator_count": null,
+        "wall_hours": null,
+        "accelerator_hours": null,
+        "peak_vram_bytes_per_accelerator": null,
+        "peak_host_ram_bytes": null
+      }
+    },
+    {
+      "source": "turboderp/Inkling-2-Mini-exl3",
+      "source_revision": "695fb8e18d3fead8bf87a5db15038fd6da236435",
+      "track": "exllamav3",
+      "method": "EXL3, sc_4.10bpw weight branch",
+      "mirror": "voodooquant/Eval-turboderp-Inkling-2-Mini-exl3-4.10bpw",
+      "mirror_revision": "ee7a00a75b3e5bee207745c7650765c6a392dad4",
+      "selected_targets": [
+        {
+          "path": "model-00001-of-00002.safetensors",
+          "bytes": 8496254704,
+          "sha256": "ff0d9036a6f5035079304b906f4d4b0a09c88758bcfd847fb4ac5e08fecfce52"
+        },
+        {
+          "path": "model-00002-of-00002.safetensors",
+          "bytes": 5794400733,
+          "sha256": "cfe431445bb666806c6363afa5eabbe507668bb24f48822b80a11ba6d90c49ff"
+        }
+      ],
+      "source_files_verified": 18,
+      "publisher_card": "https://huggingface.co/turboderp/Inkling-2-Mini-exl3/blob/695fb8e18d3fead8bf87a5db15038fd6da236435/README.md",
+      "separate_components": [],
+      "build_resources": {
+        "calibration_tokens": null,
+        "accelerator_model": null,
+        "accelerator_count": null,
+        "wall_hours": null,
+        "accelerator_hours": null,
+        "peak_vram_bytes_per_accelerator": null,
+        "peak_host_ram_bytes": null
+      }
+    },
+    {
+      "source": "bartowski/Inkling-2-Mini-GGUF",
+      "source_revision": "ad66863fd3b7f3236c0b7a0862412c9e00f78a6e",
+      "track": "llama.cpp",
+      "method": "Stock Q4_0 and imatrix Q4_K_M",
+      "mirror": "voodooquant/Eval-bartowski-Inkling-2-Mini-GGUF",
+      "mirror_revision": "6544108e5cea5fb39391b9769866cc0e65787d7b",
+      "selected_targets": [
+        {
+          "path": "Inkling-2-Mini-Q4_0.gguf",
+          "bytes": 15064977088,
+          "sha256": "e8a583198523fe1119120061ed68fc3ce14dd1052ef53815014c867b307b9e37"
+        },
+        {
+          "path": "Inkling-2-Mini-Q4_K_M.gguf",
+          "bytes": 18658096192,
+          "sha256": "ed38ac618a24ee65142c27073783a80aa3b100546a21212d59690c9081945a9b"
+        }
+      ],
+      "source_files_verified": 69,
+      "publisher_card": "https://huggingface.co/bartowski/Inkling-2-Mini-GGUF/blob/ad66863fd3b7f3236c0b7a0862412c9e00f78a6e/README.md",
+      "separate_components": [
+        {
+          "path": "mmproj-Inkling-2-Mini-bf16.gguf",
+          "bytes": 641806112,
+          "sha256": "73b64fc98003b6fd5dca85dae26da3fe292d6075978138d319bdcbe4528f5b15"
+        },
+        {
+          "path": "mmproj-Inkling-2-Mini-f16.gguf",
+          "bytes": 639348512,
+          "sha256": "13d35746643982d977c5ffdb593e987768dd355b8b5531c3103d51f3f0b21df7"
+        }
+      ],
+      "build_resources": {
+        "calibration_tokens": null,
+        "accelerator_model": null,
+        "accelerator_count": null,
+        "wall_hours": null,
+        "accelerator_hours": null,
+        "peak_vram_bytes_per_accelerator": null,
+        "peak_host_ram_bytes": null
+      }
+    },
+    {
+      "source": "unsloth/Inkling-2-Mini-GGUF",
+      "source_revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+      "track": "llama.cpp",
+      "method": "Unsloth Dynamic UD-Q4_K_XL and UD-IQ4_XS",
+      "mirror": "voodooquant/Eval-unsloth-Inkling-2-Mini-GGUF",
+      "mirror_revision": "7f6532ddad393f42d6e4ae9992c3339cb6a457b8",
+      "selected_targets": [
+        {
+          "path": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+          "bytes": 17629760736,
+          "sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3"
+        },
+        {
+          "path": "Inkling-2-Mini-UD-IQ4_XS.gguf",
+          "bytes": 15733756512,
+          "sha256": "374970bf6f151fc50da49419751c3e77b82e373a3b9445ded617bd386cd12163"
+        }
+      ],
+      "source_files_verified": 50,
+      "publisher_card": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/blob/8078d149286eec7193795413b9e0643da6d11fa1/README.md",
+      "separate_components": [
+        {
+          "path": "mmproj-BF16.gguf",
+          "bytes": 641805760,
+          "sha256": "2c165c78790e78a3f45a2d1e9e931083e52ee69d45ff2a0dc9c281fdf1a666e7"
+        },
+        {
+          "path": "mmproj-F16.gguf",
+          "bytes": 639348160,
+          "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f"
+        },
+        {
+          "path": "mmproj-F32.gguf",
+          "bytes": 1273048512,
+          "sha256": "fa6f2478812f33876e279b6fe8e9f00ea5ff4e9db40868c98c0a39277a439e25"
+        }
+      ],
+      "build_resources": {
+        "calibration_tokens": null,
+        "accelerator_model": null,
+        "accelerator_count": null,
+        "wall_hours": null,
+        "accelerator_hours": null,
+        "peak_vram_bytes_per_accelerator": null,
+        "peak_host_ram_bytes": null
+      }
+    },
+    {
+      "source": "AtomicChat/Inkling-2-Mini-GGUF",
+      "source_revision": "c598e1f549dbd06b8a5bb3141ca82db88258cfc5",
+      "track": "llama.cpp",
+      "method": "Atomic Dynamic AD-IQ4_XS",
+      "mirror": "voodooquant/Eval-AtomicChat-Inkling-2-Mini-GGUF",
+      "mirror_revision": "ab07011d18a3ae146b6dd6f6b8c456887e7d9457",
+      "selected_targets": [
+        {
+          "path": "Inkling-2-Mini-AD-IQ4_XS.gguf",
+          "bytes": 14996735968,
+          "sha256": "dbedbc18d04fc667df5c17772f0091cf21c763c896f504c088f976f19bbe75c0"
+        }
+      ],
+      "source_files_verified": 31,
+      "publisher_card": "https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/blob/c598e1f549dbd06b8a5bb3141ca82db88258cfc5/README.md",
+      "separate_components": [
+        {
+          "path": "mmproj-Inkling-2-Mini-BF16.gguf",
+          "bytes": 641806048,
+          "sha256": "7dd7fd3a59b501efce2fadbeaee9baf22972e1c751066a374bb90b49923735d6"
+        },
+        {
+          "path": "mmproj-Inkling-2-Mini-F16.gguf",
+          "bytes": 639348448,
+          "sha256": "5a72e0b6e2bef13c3f455f4edb85df0c752b92ff76ab46af879eae088163efe6"
+        },
+        {
+          "path": "mmproj-Inkling-2-Mini-Q8_0.gguf",
+          "bytes": 345911008,
+          "sha256": "f0c269cdbffdeb2d8bdabd9d859d1ea0874f58e7783913d7ce75028eb9425d97"
+        }
+      ],
+      "build_resources": {
+        "calibration_tokens": 4760000,
+        "accelerator_model": null,
+        "accelerator_count": null,
+        "wall_hours": null,
+        "accelerator_hours": null,
+        "peak_vram_bytes_per_accelerator": null,
+        "peak_host_ram_bytes": null,
+        "calibration_evidence": "Publisher reports 4.76M importance-matrix tokens across six shards for the original AD series."
+      }
+    },
+    {
+      "source": "ji-farthing/Inkling-2-Mini-ik-llama-GGUF",
+      "source_revision": "e2c77d2f561531ed77bc66ccbb8a97fab5da3f79",
+      "track": "ik_llama.cpp",
+      "method": "Text targets IQ4_KS and IQ4_KT",
+      "mirror": "voodooquant/Eval-ji-farthing-Inkling-2-Mini-ik-llama-GGUF",
+      "mirror_revision": "f7b5573ea0c5559c94fc604b8ad292bb896e324a",
+      "selected_targets": [
+        {
+          "path": "Inkling-2-Mini-ik_llama-IQ4_KS.gguf",
+          "bytes": 14526096672,
+          "sha256": "0457618e7d48e38438abcd50d8b57d4ba9dba8f4151e88a659f577503300ddff"
+        },
+        {
+          "path": "Inkling-2-Mini-ik_llama-IQ4_KT.gguf",
+          "bytes": 13747211040,
+          "sha256": "827b8002c05b0c5cf9347eb6236bb13869b7d9eb3d5ef5daa56c757dfbd40d59"
+        }
+      ],
+      "source_files_verified": 12,
+      "publisher_card": "https://huggingface.co/ji-farthing/Inkling-2-Mini-ik-llama-GGUF/blob/e2c77d2f561531ed77bc66ccbb8a97fab5da3f79/README.md",
+      "separate_components": [],
+      "build_resources": {
+        "calibration_tokens": null,
+        "accelerator_model": null,
+        "accelerator_count": null,
+        "wall_hours": null,
+        "accelerator_hours": null,
+        "peak_vram_bytes_per_accelerator": null,
+        "peak_host_ram_bytes": null
+      }
+    },
+    {
+      "source": "abenzerps/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "source_revision": "1521075ea92562d1f589b664cbea60720a1bf563",
+      "track": "llama.cpp",
+      "method": "Community GSQ-RCO IQ4_XS, mixed precision",
+      "mirror": "voodooquant/Eval-abenzerps-Inkling-2-Mini-GSQ-RCO-GGUF",
+      "mirror_revision": "f809828fcc864fc92621f19e5d7a01c506589955",
+      "selected_targets": [
+        {
+          "path": "Inkling-2-Mini-GSQ-RCO-IQ4_XS.gguf",
+          "bytes": 13577765280,
+          "sha256": "b20b4e29e8fd55c19c731998bb260c21b470d74991b36f9d6e36b5380440df1f"
+        }
+      ],
+      "source_files_verified": 10,
+      "publisher_card": "https://huggingface.co/abenzerps/Inkling-2-Mini-GSQ-RCO-GGUF/blob/1521075ea92562d1f589b664cbea60720a1bf563/README.md",
+      "separate_components": [
+        {
+          "path": "mmproj-Inkling-2-Mini-BF16.gguf",
+          "bytes": 641805984,
+          "sha256": "e914997fe07fb2066bfdce855ec7275c15bc2b624e5423149f1027839593d9cb"
+        },
+        {
+          "path": "mmproj-Inkling-2-Mini-Q8_0.gguf",
+          "bytes": 345910944,
+          "sha256": "233287272ec5ac39b4168677aba54a4c024f202410f5629fac1830e1059f8abb"
+        }
+      ],
+      "build_resources": {
+        "calibration_tokens": null,
+        "accelerator_model": null,
+        "accelerator_count": null,
+        "wall_hours": null,
+        "accelerator_hours": null,
+        "peak_vram_bytes_per_accelerator": null,
+        "peak_host_ram_bytes": null
+      }
+    },
+    {
+      "source": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "source_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+      "track": "llama.cpp",
+      "method": "Authors' GSQ-RCO IQ3_S, lower-bit reference",
+      "mirror": "voodooquant/Eval-ISTA-DASLab-Inkling-2-Mini-GSQ-RCO-GGUF",
+      "mirror_revision": "a39de36b7208923c3856003b22874a07868b3c41",
+      "selected_targets": [
+        {
+          "path": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+          "bytes": 11425259648,
+          "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
+        }
+      ],
+      "source_files_verified": 14,
+      "publisher_card": "https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF/blob/f0da1097633dd7c2f5733e4077cff861be122245/README.md",
+      "separate_components": [
+        {
+          "path": "mmproj-Inkling-2-Mini-BF16.gguf",
+          "bytes": 641806176,
+          "sha256": "4f8608d079a581c585b502b456630d935066e2382c53aa4b2aef0a231505b4ba"
+        }
+      ],
+      "build_resources": {
+        "calibration_tokens": null,
+        "accelerator_model": null,
+        "accelerator_count": null,
+        "wall_hours": null,
+        "accelerator_hours": null,
+        "peak_vram_bytes_per_accelerator": null,
+        "peak_host_ram_bytes": null
+      }
+    }
+  ]
+}

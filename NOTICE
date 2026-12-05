@@ -1,0 +1,11 @@
+PTQR
+
+The initial projection fitter, calibration sampling and Inkling expert reader
+adapt ideas and code from curvedinf/int8-vllm, including scripts/ptqr_inkling2.py,
+scripts/calibrate_inkling2.py and scripts/inkling2_teacher.py.
+Copyright contributors to the vLLM project. Licensed under Apache-2.0.
+Source revision: 0823856f80964ffc1758e1d3afaae54cd85b4347
+https://github.com/curvedinf/int8-vllm
+
+The dev-skills collection is distributed under its own MIT license in
+agents/skills/LICENSE.

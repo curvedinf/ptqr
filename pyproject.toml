@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ptqr"
+version = "0.1.0"
+description = "Post-training quantization with learned group scales and bounded rounding"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dependencies = ["torch>=2.4", "safetensors>=0.4.5", "numpy>=1.24"]
+
+[project.optional-dependencies]
+models = ["transformers>=4.48", "huggingface_hub>=0.27"]
+
+[project.urls]
+Repository = "https://github.com/curvedinf/ptqr"
+Paper = "https://github.com/curvedinf/ptqr/tree/main/paper"
+
+[project.scripts]
+ptqr = "ptqr.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
