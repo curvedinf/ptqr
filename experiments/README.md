@@ -1,10 +1,12 @@
 # Inkling-2-Mini quantization experiments
 
-The first study uses one public teacher and prioritizes four-bit weights. Fourteen public source releases are mirrored in the VoodooQuant collection. Each copy is named `Eval-<publisher>-<release>` so identically named GGUF releases remain distinguishable. EXL3 uses the weight-bearing `sc_4.10bpw` branch and publishes that snapshot on its evaluation copy’s main branch. The registry records source and mirror commits, selected weight files, exact bytes and SHA-256 digests, and separately packaged projectors or MTP weights. [Machine-readable registry](inkling-2-mini.json) · [Public collection](https://huggingface.co/collections/voodooquant/ptqr-evaluations-inkling-2-mini-6b148b5a1921e6cad75e3aa0)
+To compare one-shot INT4 methods on Inkling-2-Mini, start with Tech2wild RTN, Pentium95 GPTQ and Ar4ikov AWQ. All three quantize the routed experts in groups of 128 weights and occupy 16.47–16.61 GB. Historical PTQR occupies 14.94 GB and also quantizes language projections and vision. A comparison across those four answers what each complete release delivers. Isolating the training method requires matching the tensor coverage and activation precision.
+
+The collection holds 14 pinned releases. Each copy begins with `Eval-` and the publisher’s name. The registry identifies the source and mirror commits, target filenames, byte counts, SHA-256 digests and separate vision or drafter assets. EXL3 is pinned to its weight-bearing `sc_4.10bpw` branch. Head-to-head quality measurements are pending. [Browse the checkpoints](https://huggingface.co/collections/voodooquant/ptqr-evaluations-inkling-2-mini-6b148b5a1921e6cad75e3aa0) · [Open the checkpoint registry](inkling-2-mini.json)
 
 ## Checkpoints ready for evaluation
 
-Sizes use decimal GB and count the selected target shards. A slash separates independently loadable variants. A separately packaged drafter or vision projector is excluded. Embedded vision tensors remain part of the selected target files.
+Sizes use decimal GB and count the selected target shards, including embedded vision tensors. Separately packaged vision and drafter files have their own entries in the registry. W4A8 means four-bit weights and eight-bit activations. G128 means one quantization group per 128 input weights.
 
 | Publisher and method | Target GB | Comparison |
 | --- | ---: | --- |
@@ -19,7 +21,7 @@ Sizes use decimal GB and count the selected target shards. A slash separates ind
 
 ## llama.cpp and fork comparisons
 
-The file name gives the preset. The actual expert tensor types determine what the preset measures. The two routed-expert projections per physical layer make 48 packed tensors across the model. Evaluate each variant independently.
+Two files with Q4 in the name can store their routed experts in different formats. Inkling has 48 packed expert tensors across its 24 physical layers. For example, Bartowski’s Q4_0 uses integer formats for all 48. Unsloth’s UD-Q4_K_XL uses NVFP4 or Q8_0 for every one. A slash below separates independently loadable variants. Bits per weight (bpw) describes the whole-file storage budget where reported.
 
 | Publisher and file | Target GB | Representation |
 | --- | ---: | --- |
@@ -46,9 +48,16 @@ Use the same decoded native weights, group axis, source revision, training docum
 
 ## Published build costs
 
-The Inkling-specific data in the registry come from the original cards. Tech2wild reports a calibration-free scale search, Pentium95 reports 166k calibration tokens, Ar4ikov reports 64 samples of up to 1,024 tokens, and AtomicChat reports 4.76M importance-matrix tokens. The registry uses null for build hardware, wall time, peak VRAM or peak host RAM when the reviewed source gives no value. A card’s inference memory figure cannot establish build memory. [Pinned source cards in the registry](inkling-2-mini.json)
+Four Inkling publishers describe the calibration work used to produce their releases. Peak build memory and elapsed time are separate fields. A null in the registry means the reviewed source did not disclose that value. [Resource fields and sources](inkling-2-mini.json)
 
-Other papers publish useful cost anchors on different architectures and bit widths. These figures should stay attached to their original conditions.
+| Inkling release | Calibration reported by the publisher |
+| --- | --- |
+| Tech2wild RTN | Scale search uses the weights alone. [Source](https://huggingface.co/Tech2wild/Inkling-2-Mini-W4A16/blob/88dbe19ae2f9db291c78ba29db9476f7274de7ac/README.md) |
+| Pentium95 GPTQ | About 166,000 tokens. [Source](https://huggingface.co/Pentium95/Inkling-2-Mini-W4A16-g128-gptq/blob/080d6da31ad3368370e6e87daca9523910fea9a6/README.md) |
+| Ar4ikov AWQ | 64 samples of up to 1,024 tokens each. [Source](https://huggingface.co/Ar4ikov/Inkling-2-Mini-AWQ-W4A16-ASYM-INT4/blob/cefb5471184f37ce459877174e234b651f1d4773/README.md) |
+| AtomicChat AD | 4.76 million tokens for the importance matrix. [Source](https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/blob/c598e1f549dbd06b8a5bb3141ca82db88258cfc5/README.md) |
+
+The following authors report build time for other model families. Device capacity and measured peak allocation have different meanings when budgeting an Inkling build.
 
 | Method and original scope | Published compute | Memory evidence |
 | --- | --- | --- |

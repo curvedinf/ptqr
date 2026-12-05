@@ -4,9 +4,11 @@
 
 ## Abstract
 
-Two decisions determine a weight in a groupwise integer checkpoint. The scale sets the grid, and rounding chooses a grid point. PTQR fits both to projection outputs while freezing the source weights. At the final stored scale, each integer must be a clipped floor or ceiling of its source weight divided by that scale. We propose to measure the contribution of each decision on Inkling-2-Mini and compare the resulting quality and build cost with released one-shot, learned and mixed-format checkpoints. The registry pins fourteen releases. Common-protocol quality scores, build-memory measurements and engine validation remain open. [Checkpoint registry](../experiments/inkling-2-mini.json)
+How much of a model’s output can a four-bit checkpoint preserve if each weight may only round up or down? PTQR learns that decision and the scale shared by a group of weights. The source weights remain frozen. We propose two comparisons on Inkling-2-Mini. One holds tensor coverage, precision and calibration fixed to isolate the effect of learned rounding. The other compares the quality, size and build cost of checkpoints a user can already download. Fourteen releases are pinned for evaluation. Measurements of the strict fitter and its engine exports are pending. [Experiment inventory](../experiments/README.md)
 
 ## Method
+
+Nearest rounding minimizes each weight’s error on a fixed grid. Projection outputs also depend on how those errors add together. Consider weights 0.375 and 0.375, input `[1, 1]`, and a scale of 1. The original output is 0.75. Nearest rounding gives 0. Rounding either weight up gives 1, reducing absolute output error from 0.75 to 0.25. Calibration provides the inputs on which the fitter makes that choice.
 
 Let $w_i$ be the frozen source weight, $s_g>0$ the serialized scale of its input-channel group, and $C$ clipping to the representable integer interval. The strict export permits
 
@@ -14,9 +16,9 @@ $$
 q_i \in \{C(\lfloor w_i/s_g\rfloor),\ C(\lceil w_i/s_g\rceil)\}, \qquad \widehat w_i=s_g q_i .
 $$
 
-For signed INT4 the interval is $[-8,7]$. At a fixed scale the two integers differ by at most one. An exact grid point has one legal value. Saturated weights can also have only one choice, and their distance from the source can exceed one scale step. When scales train, the legal pair can move relative to the initial grid. For example, $w=0.92$ gives codes 4 and 5 at $s=0.20$, and codes 6 and 7 at $s=0.15$. Both exports meet the same bound. The rounding constraint alone supplies no bound of one integer relative to initialization and no guarantee of retaining a downstream capability.
+For signed INT4 the interval is $[-8,7]$. At any one scale the permitted codes differ by at most one. An exact grid point has a single legal code. Clipping can also collapse the pair to one value, with reconstruction error greater than a scale step. Across two different scales the integer can move several codes. For $w=5$, a scale of 2 permits codes 2 and 3, while a scale of 0.75 permits codes 6 and 7. The bound is measured on the final stored grid. [Rounding diagram](../docs/rounding-grid.svg)
 
-For input rows $X$ sampled from the teacher, each projection minimizes reconstruction error between $XW^T$ and $A(X)\widehat W^T$. The activation function $A$ either preserves floating inputs or simulates symmetric groupwise INT8 for the student. The strict fit learns log-scale offsets and a binary rounding decision per weight with a straight-through gradient. Annealed uniform noise explores the two choices during training. Export makes a deterministic choice and checks it using the stored FP16 scale. The implementation tiles output rows and records held-out reconstruction error. [Fitter](../src/ptqr/fit.py)
+For input rows $X$ sampled from the original model, the objective compares the original projection $XW^T$ with the quantized projection $A(X)\widehat W^T$. Here $A(X)$ is either the floating input or a simulation of groupwise INT8 input quantization. The strict fit learns log-scale offsets and a binary rounding decision per weight with a straight-through gradient. Annealed uniform noise explores the two choices during training. Export makes a deterministic choice and checks it against the stored FP16 scale. The implementation fits tiles of output rows and records held-out mean squared error. [Fitter](../src/ptqr/fit.py)
 
 AdaRound established the use of reconstruction data to choose up or down rounding. PTQR combines a moving group grid, a final-scale constraint and an optional quantized activation model. A direct AdaRound baseline and ablations for scales, rounding, scale initialization and dither are necessary to attribute any difference. The historical Inkling trainer instead learned floating per-weight offsets. Its released checkpoint supplies an empirical comparison with the earlier method. [AdaRound paper](https://proceedings.mlr.press/v119/nagel20a.html) · [Historical fitter](https://github.com/curvedinf/int8-vllm/blob/0823856f80964ffc1758e1d3afaae54cd85b4347/scripts/ptqr_inkling2.py)
 
@@ -28,6 +30,8 @@ The checkpoint comparison asks what quality each released artifact provides at i
 
 ## Evidence available before a common evaluation
 
+Two existing measurements illustrate the distinction between a change in fitting method and the quality of a published checkpoint. Each row has its own reference and evaluation data.
+
 | Source and conditions | Reported observation | What it can establish |
 | --- | --- | --- |
 | Historical Qwen3.8-27B INT8, frozen-scale weight-updating variant, 52 greedy probes | Median logit KL was 0.0110 for deployed one-shot GPTQ and 0.00694 after the fit. Greedy agreement rose from 38/52 to 42/52. | Matched historical fidelity evidence on that model and probe. [Experiment record](https://github.com/curvedinf/int8-vllm/blob/0823856f80964ffc1758e1d3afaae54cd85b4347/docs/recipes/surface_experiments_ledger.jsonl#L60) |
@@ -37,11 +41,9 @@ The retention hypothesis is that a frozen source with limited rounding freedom c
 
 ## Measurements and interpretation
 
+The primary fidelity comparison uses identical inputs for the original model and each candidate. Capability scores and build costs answer separate questions for readers choosing a checkpoint.
+
 1. **Fidelity.** Align tokenizer revision, chat template and positions. Compute teacher-to-student logit KL, mean negative log-likelihood, perplexity and greedy top-1 agreement on disjoint documents. Publish the averaging rule, token count, document count and confidence intervals resampled by document.
 2. **Capabilities.** Score reasoning, code, multilingual, tool-use and visual tasks separately. Retain per-task denominators, reference scores and paired differences. Mark vision coverage and evaluation eligibility for each artifact.
 3. **Resource cost.** Record target, auxiliary vision and drafter bytes separately. For builds, report calibration examples and tokens, device type and count, wall time, accelerator-hours, peak memory per accelerator, and peak host RAM. Tag estimates and publisher reports. Keep runtime memory under fixed context and batch conditions in its own column.
 4. **Runtime fidelity.** Read back packed integers and scales, then compare fixed layer outputs and logits from each engine against the reference arithmetic. Record runtime, revision and hardware per component. Disclose any precision conversion required by the runtime.
-
-## Status
-
-The public registry records published artifact identity and file sizes. The figures above come from their linked sources. The new strict fitter, its engine loaders, the retention hypothesis and the common Inkling comparison have no measured results in this draft. [Experiments](../experiments/README.md)

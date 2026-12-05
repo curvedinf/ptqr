@@ -1,48 +1,21 @@
 # PTQR
 
-PTQR fits a low-bit checkpoint to the outputs of a frozen teacher. Each source weight can round up or down on a learned group scale. The fitter checks every exported integer against those two choices using the scale as stored in the artifact.
+PTQR is a PyTorch toolkit for fitting 4-bit and 8-bit weights to a frozen model’s outputs. It learns group scales and rounding decisions from calibration inputs. Its report shows whether those choices reproduce held-out layer outputs more closely than ordinary nearest rounding.
 
-The first comparison uses Inkling-2-Mini. Its public collection contains pinned copies of the native release, the historical PTQR checkpoint, and twelve comparison releases. The experiment registry identifies the target files inside each release. The initial code and engine exports await execution and validation. [Paper](paper/README.md) · [Experiments and checkpoints](experiments/README.md) · [Hugging Face collection](https://huggingface.co/collections/voodooquant/ptqr-evaluations-inkling-2-mini-6b148b5a1921e6cad75e3aa0)
+**[Compare the 14 Inkling-2-Mini checkpoint releases](experiments/README.md)**
 
-## Quantize a dense decoder
+![For a source weight of 5, scale 2 gives values 4 and 6 (codes 2 and 3). Scale 0.75 gives values 4.5 and 5.25 (codes 6 and 7).](docs/rounding-grid.svg)
 
-Install from the checkout with Python 3.10 or newer. The `models` extra adds Transformers and Hub access.
+The integer can move several codes as its group scale changes. At the final scale it must be one of the two codes bracketing the original weight, clipped to the range the format can store. The exporter checks this rule after reading the packed codes and scales back from disk. [Method and evaluation protocol](paper/README.md)
 
-```sh
-python -m pip install -e '.[models]'
-```
+## What has been measured?
 
-Prepare a JSONL file with one document per line. Assign training and validation documents before tokenization. These short records illustrate the file format.
+On a Qwen3.8-27B INT8 probe, median KL divergence from the reference was **0.0110 for one-shot GPTQ and 0.00694 for an earlier PTQR trainer**. Greedy agreement with the reference rose from 38 to 42 of 52 cases. That trainer updated weights at fixed scales. The strict fitter above still awaits independent quality measurements and engine validation. [Original experiment record](https://github.com/curvedinf/int8-vllm/blob/0823856f80964ffc1758e1d3afaae54cd85b4347/docs/recipes/surface_experiments_ledger.jsonl#L60)
 
-```jsonl
-{"split":"train","text":"A step-down transformer reduces alternating voltage."}
-{"split":"validation","text":"Snow insulates the soil because it traps air."}
-```
+For Inkling, the collection includes the native release, historical W4A8 PTQR, expert-only INT4 alternatives, and llama.cpp variants at comparable file sizes. Each entry identifies the publisher, weight files, tensor coverage and available build-cost evidence. [Checkpoint collection](https://huggingface.co/collections/voodooquant/ptqr-evaluations-inkling-2-mini-6b148b5a1921e6cad75e3aa0)
 
-Point the command at a local floating-point Llama, Mistral, or Qwen2 decoder. For a Hub ID, add `--revision` to pin the input. This example fits the seven attention and MLP projections in each decoder block and writes a complete dense checkpoint in the GPTQ v1 layout.
+## Fit a model
 
-```sh
-ptqr quantize ./floating-decoder --data calibration.jsonl --target vllm --out ./decoder-ptqr
-```
+The first-fit guide uses a pinned 135M-parameter decoder and a small calibration file included in this repository. It takes you from installation to the two error values to inspect for a projection. Python 3.10 or newer is required. CPU is the default. [Fit your first model](docs/first-fit.md)
 
-`--target sglang` uses the same dense checkpoint layout. The default `--target native` writes a matrix bundle with packed codes, FP16 scales, source tensor fingerprints, coverage and held-out projection errors. CPU is the default device. The dense path holds the teacher and sampled activations in memory. The fitter tiles output rows to limit optimizer memory. Engine fidelity and memory requirements are open measurements.
-
-## Adapt a model
-
-A model adapter yields a projection name, a frozen matrix in `[output, input]` order, and separate training and validation matrices in `[tokens, input]` order. A fit recipe can map those tensors from existing safetensors files. A fused expert can use an explicit expert index. Top-k routing IDs can select the rows that actually reached that expert. Capture inputs after gating for a down projection and pool all visits to a shared layer.
-
-```sh
-ptqr fit experiments/inkling-expert.example.json --out ./expert-fit
-```
-
-The example names a real expert in the public Inkling release. It needs a local copy of the declared weight shard, split calibration files, and a Transformers build containing the native Inkling expert converter. It produces a single expert projection. The [adapter reference](docs/adapters.md) describes the input contract and export coverage.
-
-For an existing dense native bundle, the export step reads back its packed codes and checks the stored scales against the source weights before writing the engine checkpoint.
-
-```sh
-ptqr export ./dense-fit --source ./floating-decoder --target sglang --out ./dense-gptq
-```
-
-## Where the trainer came from
-
-The original MI100 recipes supplied projection reconstruction, activation-weighted scale search, calibration sampling, and annealed rounding noise. The strict fitter keeps its source weights frozen throughout. The released Inkling trainer learned per-weight offsets as well as scales. The paper tracks the two methods independently. [Historical Inkling fitter](https://github.com/curvedinf/int8-vllm/blob/0823856f80964ffc1758e1d3afaae54cd85b4347/scripts/ptqr_inkling2.py) · [License](LICENSE) · [Attribution](NOTICE)
+For a new architecture or a vLLM or SGLang checkpoint export, the adapter reference describes the tensor inputs, supported layouts and required files. [Model and export adapters](docs/adapters.md) · [Apache 2.0 license](LICENSE) · [Attribution](NOTICE)

@@ -1,0 +1,4 @@
+{"split":"train","text":"A greenhouse thermometer measures air temperature near the plants. Placing it in direct sunlight can raise the reading even when the surrounding air stays cool."}
+{"split":"train","text":"A program that sorts a list of names should specify how it handles accents and capitalization. Different ordering rules can produce different results from the same input."}
+{"split":"validation","text":"A cyclist records the distance at each turn. To recover the length of the ride, subtract the starting reading from the final reading on the same counter."}
+{"split":"validation","text":"An editor can preserve a sentence's meaning while shortening it. Removing a repeated detail is often easier than finding a shorter word for every phrase."}

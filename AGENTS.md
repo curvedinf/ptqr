@@ -22,7 +22,7 @@ Scan the request terms below or a skill’s frontmatter `description`. Load the 
 
 - **Testing:** `testing-doctrine` governs test cadence and coverage; `design-validation` designs the checks; `diagnose-and-repair` investigates a failing behavior.
 - **Improvement:** `run-experiment` answers a bounded comparison; `indefinite-loop` repeats experiment batches only when continuous work is requested.
-- **Documentation:** `documentation-style` shapes ordinary edits; `polish-docs` redesigns the first-use experience.
+- **Documentation.** Apply [documentation-style](agents/skills/passive/documentation-style/SKILL.md) to prose. Use [polish-docs](agents/skills/activated/polish-docs/SKILL.md) when writing or revising the public README and first-use path. The README introduces the method and its evidence, the first-fit guide owns the runnable example, the paper owns the evaluation protocol, and the experiment registry owns checkpoint identities and costs.
 - **Delivery:** `git-discipline` governs repository changes; `operate-workflow` handles external operations; `audit-and-resolve` assesses findings; `coordinate-work` manages assignments.
 
 Switch workflows when the objective changes; preserve the shared goal record. Cross-links provide related guidance; they do not require loading the whole collection or invoking every linked workflow.
@@ -105,6 +105,6 @@ Use relevant examples as inspiration, not requirements. Favor this collection's 
 | [Anthropic skills](https://github.com/anthropics/skills) | Self-contained packaging, concise entrypoints, and supporting resources for substantial workflows. |
 | [Obra Superpowers](https://github.com/obra/superpowers) | Composable development processes, explicit workflow transitions, and skill validation practices. Adapt individual ideas without importing the entire methodology. |
 | [Vercel agent-skills](https://github.com/vercel-labs/agent-skills) | Clear use conditions, impact-based prioritization, and separation of collections into focused skills. Generalize relevant process ideas from stack-specific examples. |
-| [Hermes Agent bundled skills](https://github.com/NousResearch/hermes-agent/tree/main/skills) | Default skill architecture, capability-focused discovery, progressive disclosure, and evidence-driven refinement. Inspect its [skill authoring procedure](https://github.com/NousResearch/hermes-agent/blob/main/skills/software-development/hermes-agent-skill-authoring/SKILL.md) and distinguish portable principles from Hermes-specific runtime policies. |
+| [Hermes Agent bundled skills](https://github.com/NousResearch/hermes-agent/tree/main/skills) | Default skill architecture, capability-focused discovery, progressive disclosure, and evidence-driven refinement. Inspect its [skill authoring procedure](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/software-development/hermes-agent-skill-authoring/SKILL.md) and distinguish portable principles from Hermes-specific runtime policies. |
 
 Use the [Agent Skills specification](https://agentskills.io/specification) for portable packaging. It is a format reference, not a skill library. Verify current content when relying on external conventions; avoid preserving star counts or treating popularity as evidence of effectiveness.
